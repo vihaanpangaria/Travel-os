@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Int. Bucketlist</title>
+    <style>
+        :root {
+            --bg-color: #f4f1ea;       
+            --card-bg: #ffffff;        
+            --input-bg: #e8e4d9;       
+            --text-main: #2b2a27;      
+            --text-muted: #858275;     
+            --accent: #2c3e50;         
+            --accent-light: #445c75;
+            --nav-bg: #1a2229;         
+            --nav-text: #d1cfc7;
+            
+            --radius-sm: 12px;
+            --radius-lg: 20px;
+            --radius-pill: 50px;
+            --transition: all 0.25s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 20px;
+            padding-top: 50px;
+            padding-bottom: 100px;
+            min-height: 100vh;
+        }
+
+        header {
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            color: var(--accent);
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .group-card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius-lg);
+            margin-bottom: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+
+        .group-header {
+            padding: 18px 20px;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--accent);
+        }
+
+        .list-container {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            gap: 15px;
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+            cursor: pointer;
+        }
+        
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .checkbox {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .checkbox svg {
+            width: 12px;
+            height: 12px;
+            fill: none;
+            stroke: var(--card-bg);
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .list-item.visited .checkbox {
+            background-color: var(--text-muted);
+            border-color: var(--text-muted);
+        }
+
+        .list-item.visited .checkbox svg {
+            opacity: 1;
+        }
+
+        .list-item.visited .item-text .item-name {
+            color: var(--text-muted);
+            text-decoration: line-through;
+        }
+
+        .item-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .item-name {
+            font-size: 16px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .item-country {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            background-color: var(--input-bg);
+            border: none;
+            color: var(--text-main);
+            padding: 16px 20px;
+            font-size: 15px;
+            border-radius: var(--radius-pill);
+            outline: none;
+            appearance: none;
+        }
+
+        input::placeholder {
+            color: var(--text-muted);
+        }
+
+        select {
+            color: var(--text-main);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23858275' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 16px;
+            padding-right: 40px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background-color: var(--accent);
+            color: var(--bg-color);
+            border: none;
+            padding: 16px;
+            border-radius: var(--radius-pill);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: var(--transition);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+            background-color: var(--accent-light);
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--nav-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 0 25px 0;
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            z-index: 100;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+        }
+
+        .nav-item {
+            color: var(--nav-text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            opacity: 0.6;
+        }
+
+        .nav-item svg {
+            width: 22px;
+            height: 22px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .nav-item.active {
+            color: var(--bg-color);
+            opacity: 1;
+        }
+
+        .search-results {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 id="header-title">Bucketlist</h1>
+    </header>
+
+    <div id="view-list" class="view-section active">
+        <div id="unvisited-content"></div>
+    </div>
+
+    <div id="view-visited" class="view-section">
+        <div id="visited-content"></div>
+    </div>
+
+    <div id="view-add" class="view-section">
+        <div class="form-group">
+            <input type="text" id="searchInput" placeholder="Search destinations..." onkeyup="handleSearch()">
+        </div>
+        
+        <div id="search-results" class="search-results"></div>
+
+        <div style="margin: 40px 0 20px 0; height: 1px; background: rgba(0,0,0,0.1);"></div>
+        <h2 style="font-size: 18px; margin-bottom: 15px; color: var(--accent);">Add New</h2>
+
+        <div class="form-group">
+            <input type="text" id="newDestName" placeholder="City, Island, or Place">
+        </div>
+        
+        <div class="form-group">
+            <input type="text" id="newDestCountry" list="country-suggestions" placeholder="Country" oninput="autoSelectRegion()">
+            <datalist id="country-suggestions">
+                <option value="Argentina">
+                <option value="Australia">
+                <option value="Austria">
+                <option value="Belgium">
+                <option value="Brazil">
+                <option value="Canada">
+                <option value="Chile">
+                <option value="China">
+                <option value="Croatia">
+                <option value="Czechia">
+                <option value="Faroe Islands">
+                <option value="France">
+                <option value="Georgia">
+                <option value="Germany">
+                <option value="Greece">
+                <option value="Hungary">
+                <option value="Iceland">
+                <option value="Indonesia">
+                <option value="Italy">
+                <option value="Japan">
+                <option value="Liechtenstein">
+                <option value="Macau">
+                <option value="Malaysia">
+                <option value="Netherlands">
+                <option value="New Zealand">
+                <option value="Philippines">
+                <option value="Poland">
+                <option value="Singapore">
+                <option value="South Africa">
+                <option value="Spain">
+                <option value="Switzerland">
+                <option value="UK">
+                <option value="USA">
+            </datalist>
+        </div>
+
+        <div class="form-group">
+            <select id="newDestGroup">
+                <option value="Western Europe">Western Europe</option>
+                <option value="Southern Europe">Southern Europe</option>
+                <option value="Central & Eastern Europe">Central & Eastern Europe</option>
+                <option value="Scandinavia & Nordics">Scandinavia & Nordics</option>
+                <option value="East Asia">East Asia</option>
+                <option value="Southeast Asia">Southeast Asia</option>
+                <option value="South Asia">South Asia</option>
+                <option value="Middle East">Middle East</option>
+                <option value="North America">North America</option>
+                <option value="South America">South America</option>
+                <option value="Oceania & Pacific">Oceania & Pacific</option>
+                <option value="Africa">Africa</option>
+            </select>
+        </div>
+        <button class="btn-primary" onclick="addDestination()">Add to List</button>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('list', this)">
+            <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>
+            <span>List</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('visited', this)">
+            <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <span>Visited</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('add', this)">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <span>Search / Add</span>
+        </div>
+    </div>
+
+    <script>
+        const initialDestinations = [
+            { id: 1, name: "Disneyland Florida", country: "USA", group: "North America", visited: false },
+            { id: 2, name: "Prague", country: "Czechia", group: "Central & Eastern Europe", visited: false },
+            { id: 3, name: "Paris", country: "France", group: "Western Europe", visited: false },
+            { id: 4, name: "Amsterdam", country: "Netherlands", group: "Western Europe", visited: false },
+            { id: 5, name: "Cochem", country: "Germany", group: "Western Europe", visited: false },
+            { id: 6, name: "Pulau Run", country: "Indonesia", group: "Southeast Asia", visited: false },
+            { id: 7, name: "Vienna", country: "Austria", group: "Central & Eastern Europe", visited: false },
+            { id: 8, name: "Queenstown", country: "New Zealand", group: "Oceania & Pacific", visited: false },
+            { id: 9, name: "Bali", country: "Indonesia", group: "Southeast Asia", visited: true },
+            { id: 10, name: "Singapore", country: "Singapore", group: "Southeast Asia", visited: false },
+            { id: 11, name: "Malaysia", country: "Malaysia", group: "Southeast Asia", visited: false },
+            { id: 12, name: "Interlaken", country: "Switzerland", group: "Western Europe", visited: false },
+            { id: 13, name: "Banda Islands", country: "Indonesia", group: "Southeast Asia", visited: false },
+            { id: 14, name: "Honolulu", country: "USA", group: "North America", visited: false },
+            { id: 15, name: "Rio de Janeiro", country: "Brazil", group: "South America", visited: false },
+            { id: 16, name: "Cape Town", country: "South Africa", group: "Africa", visited: false },
+            { id: 17, name: "Tokyo", country: "Japan", group: "East Asia", visited: false },
+            { id: 18, name: "London", country: "UK", group: "Western Europe", visited: false },
+            { id: 19, name: "Iceland", country: "Iceland", group: "Scandinavia & Nordics", visited: false },
+            { id: 20, name: "Rome", country: "Italy", group: "Southern Europe", visited: false },
+            { id: 21, name: "Hong Kong", country: "China", group: "East Asia", visited: true },
+            { id: 22, name: "Macau", country: "Macau", group: "East Asia", visited: true },
+            { id: 23, name: "Barcelona", country: "Spain", group: "Southern Europe", visited: false },
+            { id: 24, name: "Greece", country: "Greece", group: "Southern Europe", visited: false },
+            { id: 25, name: "Madrid", country: "Spain", group: "Southern Europe", visited: false },
+            { id: 26, name: "Philippines", country: "Philippines", group: "Southeast Asia", visited: false },
+            { id: 27, name: "Vis", country: "Croatia", group: "Southern Europe", visited: false },
+            { id: 28, name: "Sado Islands", country: "Japan", group: "East Asia", visited: false },
+            { id: 29, name: "Matera", country: "Italy", group: "Southern Europe", visited: false },
+            { id: 30, name: "Trieste", country: "Italy", group: "Southern Europe", visited: false },
+            { id: 31, name: "Florence", country: "Italy", group: "Southern Europe", visited: false },
+            { id: 32, name: "Valparaiso", country: "Chile", group: "South America", visited: false },
+            { id: 33, name: "Buenos Aires", country: "Argentina", group: "South America", visited: false },
+            { id: 34, name: "Vancouver", country: "Canada", group: "North America", visited: false },
+            { id: 35, name: "Sydney", country: "Australia", group: "Oceania & Pacific", visited: false },
+            { id: 36, name: "Edinburgh", country: "UK", group: "Western Europe", visited: false },
+            { id: 37, name: "Kyoto", country: "Japan", group: "East Asia", visited: false },
+            { id: 38, name: "Munich (Asamkirche)", country: "Germany", group: "Western Europe", visited: false },
+            { id: 39, name: "Sørvágsvatn", country: "Faroe Islands", group: "Scandinavia & Nordics", visited: false },
+            { id: 40, name: "Lauterbrunnen", country: "Switzerland", group: "Western Europe", visited: false },
+            { id: 41, name: "Oxfordshire", country: "UK", group: "Western Europe", visited: false },
+            { id: 42, name: "Dolomites", country: "Italy", group: "Southern Europe", visited: false },
+            { id: 43, name: "Colmar", country: "France", group: "Western Europe", visited: false },
+            { id: 44, name: "Annecy", country: "France", group: "Western Europe", visited: false },
+            { id: 45, name: "Perouges", country: "France", group: "Western Europe", visited: false },
+            { id: 46, name: "Eibsee", country: "Germany", group: "Western Europe", visited: false },
+            { id: 47, name: "Liechtenstein", country: "Liechtenstein", group: "Western Europe", visited: false },
+            { id: 48, name: "Mont Saint-Michel", country: "France", group: "Western Europe", visited: false },
+            { id: 49, name: "Warsaw", country: "Poland", group: "Central & Eastern Europe", visited: false },
+            { id: 50, name: "Hallstatt", country: "Austria", group: "Central & Eastern Europe", visited: false },
+            { id: 51, name: "Budapest", country: "Hungary", group: "Central & Eastern Europe", visited: false },
+            { id: 52, name: "Tbilisi", country: "Georgia", group: "Central & Eastern Europe", visited: false },
+            { id: 53, name: "Lake Como", country: "Italy", group: "Southern Europe", visited: false },
+            { id: 54, name: "Lake Garda (Sirmione)", country: "Italy", group: "Southern Europe", visited: false }
+        ];
+
+        const countryRegionMap = {
+            "France": "Western Europe",
+            "Germany": "Western Europe",
+            "Netherlands": "Western Europe",
+            "Switzerland": "Western Europe",
+            "UK": "Western Europe",
+            "Belgium": "Western Europe",
+            "Liechtenstein": "Western Europe",
+            "Italy": "Southern Europe",
+            "Spain": "Southern Europe",
+            "Croatia": "Southern Europe",
+            "Greece": "Southern Europe",
+            "Czechia": "Central & Eastern Europe",
+            "Austria": "Central & Eastern Europe",
+            "Poland": "Central & Eastern Europe",
+            "Hungary": "Central & Eastern Europe",
+            "Georgia": "Central & Eastern Europe",
+            "Iceland": "Scandinavia & Nordics",
+            "Faroe Islands": "Scandinavia & Nordics",
+            "USA": "North America",
+            "Canada": "North America",
+            "Brazil": "South America",
+            "Argentina": "South America",
+            "Chile": "South America",
+            "Japan": "East Asia",
+            "China": "East Asia",
+            "Macau": "East Asia",
+            "Indonesia": "Southeast Asia",
+            "Singapore": "Southeast Asia",
+            "Malaysia": "Southeast Asia",
+            "Philippines": "Southeast Asia",
+            "Australia": "Oceania & Pacific",
+            "New Zealand": "Oceania & Pacific",
+            "South Africa": "Africa"
+        };
+
+        // Note: Key updated to bucketlist_data_v2 to ensure fresh load
+        let destinations = JSON.parse(localStorage.getItem('bucketlist_data_v2')) || initialDestinations;
+
+        function saveToData() {
+            localStorage.setItem('bucketlist_data_v2', JSON.stringify(destinations));
+        }
+
+        function autoSelectRegion() {
+            const countryInput = document.getElementById('newDestCountry').value;
+            const regionSelect = document.getElementById('newDestGroup');
+            
+            if (countryRegionMap[countryInput]) {
+                regionSelect.value = countryRegionMap[countryInput];
+            }
+        }
+
+        function switchTab(tabId, element) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById('view-' + tabId).classList.add('active');
+            element.classList.add('active');
+
+            const titles = { 'list': 'Bucketlist', 'visited': 'Conquered', 'add': 'Manage' };
+            document.getElementById('header-title').innerText = titles[tabId];
+
+            renderData();
+        }
+
+        function addDestination() {
+            const nameInput = document.getElementById('newDestName');
+            const countryInput = document.getElementById('newDestCountry');
+            const groupInput = document.getElementById('newDestGroup');
+            
+            if (nameInput.value.trim() !== '') {
+                destinations.push({
+                    id: Date.now(),
+                    name: nameInput.value.trim(),
+                    country: countryInput.value.trim() || "Unknown",
+                    group: groupInput.value,
+                    visited: false
+                });
+                
+                saveToData();
+                
+                nameInput.value = '';
+                countryInput.value = '';
+                renderData();
+                
+                switchTab('list', document.querySelectorAll('.nav-item')[0]);
+            }
+        }
+
+        function toggleVisited(id) {
+            const dest = destinations.find(d => d.id === id);
+            if (dest) {
+                dest.visited = !dest.visited;
+                saveToData();
+                renderData();
+                handleSearch(); 
+            }
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const resultsContainer = document.getElementById('search-results');
+            
+            if (query === '') {
+                resultsContainer.innerHTML = '';
+                return;
+            }
+
+            const filtered = destinations.filter(d => 
+                d.name.toLowerCase().includes(query) || 
+                d.country.toLowerCase().includes(query) || 
+                d.group.toLowerCase().includes(query)
+            );
+            
+            resultsContainer.innerHTML = generateListHTML(filtered);
+        }
+
+        function generateListHTML(items) {
+            if (items.length === 0) return `<div style="padding: 20px; color: var(--text-muted); text-align: center;">No destinations found.</div>`;
+            
+            return items.map(loc => `
+                <div class="list-item ${loc.visited ? 'visited' : ''}" onclick="toggleVisited(${loc.id})">
+                    <div class="checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                    <div class="item-text">
+                        <span class="item-name">${loc.name}</span>
+                        <span class="item-country">${loc.country}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderData() {
+            const unvisited = destinations.filter(d => !d.visited);
+            const grouped = unvisited.reduce((acc, loc) => {
+                if (!acc[loc.group]) acc[loc.group] = [];
+                acc[loc.group].push(loc);
+                return acc;
+            }, {});
+
+            const unvisitedContainer = document.getElementById('unvisited-content');
+            unvisitedContainer.innerHTML = Object.keys(grouped).sort().map(groupName => `
+                <div class="group-card">
+                    <div class="group-header">${groupName}</div>
+                    <div class="list-container">${generateListHTML(grouped[groupName])}</div>
+                </div>
+            `).join('');
+
+            if (unvisited.length === 0) {
+                unvisitedContainer.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 40px 0;">Your bucketlist is empty!</div>`;
+            }
+
+            const visited = destinations.filter(d => d.visited);
+            const visitedContainer = document.getElementById('visited-content');
+            
+            if (visited.length > 0) {
+                visitedContainer.innerHTML = `
+                    <div class="group-card">
+                        <div class="list-container">${generateListHTML(visited)}</div>
+                    </div>
+                `;
+            } else {
+                visitedContainer.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 40px 0;">No places visited yet.</div>`;
+            }
+        }
+
+        renderData();
+    </script>
+</body>
+</html>
